@@ -13,12 +13,13 @@ byte by byte. A word is a run of the bytes `a`-`z`, so every other byte is a
 separator and no regular expression or string is built per word.
 
 Each word is hashed in place with a 32-bit polynomial hash and looked up in an
-open-addressing hash table sized from the file's length. A slot holds the
-word's byte offset, its length, its hash and its count, so a repeated word costs
-one probe and one increment. When two slots share a hash and a length, the two
-byte ranges are compared before the counts are merged, which is what keeps
-distinct words apart even when their hashes are equal. Counts are 32-bit, so
-values above 65,535 are exact, and the word `constructor` is just another key.
+open-addressing hash table sized from the file's length. A slot holds a word id,
+and parallel arrays indexed by that id hold the word's byte offset, its length,
+its hash and its count, so a repeated word costs one probe and one increment.
+When two entries share a hash and a length, the two byte ranges are compared
+before the counts are merged, which is what keeps distinct words apart even when
+their hashes are equal. Counts are 32-bit, so values above 65,535 are exact, and
+the word `constructor` is just another key.
 
 The best ten are then selected in one pass over the table's entries, in rank
 order: count descending, then the word ascending byte by byte, so a word that
