@@ -20,15 +20,18 @@ byte ranges are compared before the counts are merged, which is what keeps
 distinct words apart even when their hashes are equal. Counts are 32-bit, so
 values above 65,535 are exact, and the word `constructor` is just another key.
 
-The best ten are kept as the table is scanned, in rank order: count descending,
-then the word ascending byte by byte, so a word that begins another comes first.
-Ties at the tenth place are resolved by the same comparison, and a text with
-fewer than ten distinct words writes all of them.
+The best ten are then selected in one pass over the table's entries, in rank
+order: count descending, then the word ascending byte by byte, so a word that
+begins another comes first. The comparison works on ids and byte ranges, so a
+string is built only for the ten words that are written. Ties at the tenth place
+are resolved by the same comparison, and a text with fewer than ten distinct
+words writes all of them.
 
-`main.ts` is one `import './main.mjs'`. Node 22 strips the types from a `.ts`
-file before it runs it, and that pass costs CPU in proportion to the file's
-size, so the program sits in the `.mjs` file and the `.ts` entrypoint only loads
-it.
+`main.ts` is one `import './main.mjs'`, which the rules allow. Node 22 strips
+the types from a `.ts` file before it runs it, and that pass costs CPU in
+proportion to the file's size, so the program sits in the `.mjs` file and the
+`.ts` entrypoint only loads it. The null-entry control the score subtracts is
+itself a `main.ts`, so this cost cancels in the net figure.
 
 ## Run it
 
